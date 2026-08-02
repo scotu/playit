@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router'
 import PlayScreen from './PlayScreen'
 import type { FolderListing } from '../sources/types'
@@ -54,6 +55,34 @@ describe('PlayScreen', () => {
     renderAt(`/play?src=${encodeURIComponent(FOLDER_URL)}&item=trk`)
     expect(await screen.findByTestId('player')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /playlist/i })).toBeInTheDocument()
+  })
+
+  it('walks the folder queue with the skip controls', async () => {
+    listDriveFolder.mockResolvedValue({
+      folderId: FOLDER,
+      entries: [
+        { id: 'one', name: 'One.mp3', kind: 'file', mimeType: 'audio/mpeg', playable: true },
+        { id: 'two', name: 'Two.mp3', kind: 'file', mimeType: 'audio/mpeg', playable: true },
+      ],
+    })
+    const user = userEvent.setup()
+    renderAt(`/play?src=${encodeURIComponent(FOLDER_URL)}&item=one`)
+
+    // First track: nothing before it, so only forward is available.
+    expect(await screen.findByRole('button', { name: /previous track/i })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: /next track/i }))
+
+    expect(await screen.findByTestId('media-element')).toHaveAttribute(
+      'src',
+      'https://proxy.test/d/two',
+    )
+    expect(screen.getByRole('button', { name: /next track/i })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: /previous track/i }))
+    expect(await screen.findByTestId('media-element')).toHaveAttribute(
+      'src',
+      'https://proxy.test/d/one',
+    )
   })
 
   it('prompts for a link when src is missing', async () => {

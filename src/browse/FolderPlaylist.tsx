@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getDriveProxyBase } from '../config'
 import { listDriveFolder } from '../sources/googleDriveFolder'
@@ -128,6 +128,20 @@ export default function FolderPlaylist({ rootFolderId }: FolderPlaylistProps) {
     if (playlist.nextEntry !== null) updateParams({ item: playlist.nextEntry.id })
   }, [playlist.nextEntry, updateParams])
 
+  const goPrev = useCallback(() => {
+    if (playlist.prevEntry !== null) updateParams({ item: playlist.prevEntry.id })
+  }, [playlist.prevEntry, updateParams])
+
+  const queue = useMemo(
+    () => ({
+      onPrev: goPrev,
+      onNext: goNext,
+      hasPrev: playlist.hasPrev,
+      hasNext: playlist.hasNext,
+    }),
+    [goPrev, goNext, playlist.hasPrev, playlist.hasNext],
+  )
+
   const browser = (
     <FolderBrowser
       folderId={shownFolderId}
@@ -159,10 +173,13 @@ export default function FolderPlaylist({ rootFolderId }: FolderPlaylistProps) {
           onEnded={goNext}
           downloadUrl={media.streamUrl}
           onTogglePlaylist={() => setSheetOpen(true)}
+          queue={queue}
+          overlay={
+            <PlaylistSheet open={sheetOpen} title={currentName} onClose={() => setSheetOpen(false)}>
+              {browser}
+            </PlaylistSheet>
+          }
         />
-        <PlaylistSheet open={sheetOpen} title={currentName} onClose={() => setSheetOpen(false)}>
-          {browser}
-        </PlaylistSheet>
       </div>
     )
   }
@@ -177,6 +194,7 @@ export default function FolderPlaylist({ rootFolderId }: FolderPlaylistProps) {
           layout="paned"
           onEnded={goNext}
           downloadUrl={media.streamUrl}
+          queue={queue}
         />
       </div>
       <PlaylistSidebar title={currentName}>{browser}</PlaylistSidebar>

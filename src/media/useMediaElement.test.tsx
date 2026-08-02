@@ -85,6 +85,40 @@ describe('useMediaElement', () => {
     expect(screen.getByTestId('time')).toHaveTextContent('42')
   })
 
+  it('reports loading while buffering and ready once playback resumes', () => {
+    render(<Harness />)
+    emit(media(), 'loadedmetadata')
+    expect(screen.getByTestId('status')).toHaveTextContent('ready')
+
+    emit(media(), 'waiting')
+    expect(screen.getByTestId('status')).toHaveTextContent('loading')
+
+    emit(media(), 'playing')
+    expect(screen.getByTestId('status')).toHaveTextContent('ready')
+  })
+
+  it('reports loading across a seek, which may not raise waiting', () => {
+    render(<Harness />)
+    emit(media(), 'loadedmetadata')
+
+    emit(media(), 'seeking')
+    expect(screen.getByTestId('status')).toHaveTextContent('loading')
+
+    emit(media(), 'seeked')
+    expect(screen.getByTestId('status')).toHaveTextContent('ready')
+  })
+
+  it('keeps the error status when late events would otherwise clear it', () => {
+    render(<Harness />)
+    define(media(), 'error', { code: MEDIA_ERROR.SRC_NOT_SUPPORTED })
+    emit(media(), 'error')
+
+    emit(media(), 'canplay')
+    emit(media(), 'seeked')
+
+    expect(screen.getByTestId('status')).toHaveTextContent('error')
+  })
+
   it('surfaces a playback problem on error', () => {
     render(<Harness />)
     define(media(), 'error', { code: MEDIA_ERROR.SRC_NOT_SUPPORTED })

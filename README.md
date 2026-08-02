@@ -24,7 +24,8 @@ https://<user>.github.io/playit/#/play?src=<url-encoded drive folder link>
 
 The folder's files and subfolders are listed full width. Playable audio/video
 files play; when one finishes the next playable file in that folder plays
-automatically. Subfolders are subplaylists — open one to see and play its
+automatically, and the control bar gains **previous**/**next** buttons to move
+through that queue by hand (greyed out at either end). Subfolders are subplaylists — open one to see and play its
 contents. Every file has a **download** action (even non-playable ones); Google
 Docs/Sheets/Slides link out to Drive instead. While a track plays, the list
 becomes a collapsible sidebar; the single-file player also has a download button.
@@ -74,6 +75,14 @@ visitors see a small "A new version is available" toast with a **Reload** button
 that activates the update and refreshes the page — no manual hard refresh or cache
 clearing. The wiring is in `src/pwa/` (`PwaUpdater` bridges vite-plugin-pwa's
 `useRegisterSW` to the presentational `UpdatePrompt`).
+
+## Lock screen and headphone controls
+
+Playback is published to the OS via the Media Session API, so the lock screen,
+notification shade, headphone buttons and the macOS Now Playing widget can play,
+pause, seek and skip tracks. Drive exposes no tags, so the file name is all the
+metadata there is: `04 - Nils Frahm - Says.mp3` shows as **Says** by *Nils Frahm*
+(see `src/media/trackInfo.ts`), with the app icon standing in for cover art.
 
 ## Keyboard shortcuts
 

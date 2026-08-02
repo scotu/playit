@@ -1,0 +1,48 @@
+.overlay {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inset: 0;
+  /* Never in the way of the controls underneath. */
+  pointer-events: none;
+  /*
+    Hidden for the first moments of every wait: most seeks resolve inside the
+    delay, and a spinner that flashes for 200ms reads as a glitch. The delay
+    survives reduced motion, which only shortens the duration.
+  */
+  opacity: 0;
+  animation: reveal 160ms var(--ease-out) 400ms forwards;
+}
+
+.pill {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  font-size: 0.85rem;
+  background: rgba(8, 8, 10, 0.72);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

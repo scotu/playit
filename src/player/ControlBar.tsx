@@ -1,4 +1,13 @@
-import { Download, ListMusic, Maximize, Pause, PictureInPicture2, Play } from 'lucide-react'
+import {
+  Download,
+  ListMusic,
+  Maximize,
+  Pause,
+  PictureInPicture2,
+  Play,
+  SkipBack,
+  SkipForward,
+} from 'lucide-react'
 import SeekBar from './SeekBar'
 import VolumeControl from './VolumeControl'
 import { formatTime } from '../media/formatTime'
@@ -6,6 +15,14 @@ import type { MediaActions, MediaState } from '../media/useMediaElement'
 import styles from './ControlBar.module.css'
 
 const RATES = [0.75, 1, 1.25, 1.5, 2]
+
+/** Playlist navigation for the skip controls, mirroring `usePlaylist`. */
+export interface QueueControls {
+  onPrev: () => void
+  onNext: () => void
+  hasPrev: boolean
+  hasNext: boolean
+}
 
 export interface ControlBarProps {
   state: MediaState
@@ -17,6 +34,8 @@ export interface ControlBarProps {
   downloadUrl?: string
   /** When set, shows a button that opens the playlist (used on mobile). */
   onTogglePlaylist?: () => void
+  /** When set, shows skip controls flanking play. Absent outside a playlist. */
+  queue?: QueueControls
 }
 
 export default function ControlBar({
@@ -27,6 +46,7 @@ export default function ControlBar({
   canPictureInPicture,
   downloadUrl,
   onTogglePlaylist,
+  queue,
 }: ControlBarProps) {
   return (
     <div className={styles.bar}>
@@ -38,6 +58,18 @@ export default function ControlBar({
       />
 
       <div className={styles.row}>
+        {queue !== undefined && (
+          <button
+            type="button"
+            className={styles.skip}
+            onClick={queue.onPrev}
+            disabled={!queue.hasPrev}
+            aria-label="Previous track"
+          >
+            <SkipBack className={styles.glyph} aria-hidden="true" />
+          </button>
+        )}
+
         <button
           type="button"
           className={styles.play}
@@ -50,6 +82,18 @@ export default function ControlBar({
             <Play className={styles.playGlyph} aria-hidden="true" />
           )}
         </button>
+
+        {queue !== undefined && (
+          <button
+            type="button"
+            className={styles.skip}
+            onClick={queue.onNext}
+            disabled={!queue.hasNext}
+            aria-label="Next track"
+          >
+            <SkipForward className={styles.glyph} aria-hidden="true" />
+          </button>
+        )}
 
         <span className={styles.time}>
           {formatTime(state.currentTime)} / {formatTime(state.duration)}

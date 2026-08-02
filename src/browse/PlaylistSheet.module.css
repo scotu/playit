@@ -1,7 +1,12 @@
+/*
+  Bounded by the player's picture area rather than the viewport, so the sheet
+  slides up to the top of the control bar and leaves it usable.
+*/
 .overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 20;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -19,7 +24,7 @@
   inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
-  max-height: 80dvh;
+  max-height: 100%;
   background: var(--bg-raised);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   border-top: 1px solid var(--surface-strong);
@@ -76,9 +81,16 @@
   height: 22px;
 }
 
+/*
+  The scroller lives here, not on the list inside: the sheet is sized by its
+  content under a max-height clamp, so its height is indefinite and the list's
+  `height: 100%` cannot resolve against it — the list would grow to fit every
+  track and get clipped. This element is a flex item with a definite height, so
+  it is the one that can actually scroll.
+*/
 .body {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
-  padding-bottom: env(safe-area-inset-bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }

@@ -34,6 +34,28 @@
   height: 24px;
 }
 
+/* Skip controls flank play, so they read as one transport cluster: same target
+   size as the other icons, but the brighter colour of the primary controls. */
+.skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  border-radius: 999px;
+}
+
+.skip:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.skip:disabled {
+  color: var(--text-dim);
+  opacity: 0.4;
+  cursor: default;
+}
+
 .time {
   color: var(--text-dim);
   font-family: var(--font-numeric);

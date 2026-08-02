@@ -90,6 +90,12 @@ export function useMediaElement(
       })
     }
 
+    // An error outlives the events that would otherwise clear it: only an
+    // explicit retry (or fresh metadata) leaves the error state.
+    const setStatus = (status: MediaStatus) => {
+      setState((current) => (current.status === 'error' ? current : { ...current, status }))
+    }
+
     const onTimeUpdate = () => patch({ currentTime: element.currentTime })
     const onDurationChange = () => patch({ duration: element.duration })
     const onPlay = () => patch({ playing: true })
@@ -98,8 +104,16 @@ export function useMediaElement(
       patch({ playing: false })
       onEndedRef.current?.()
     }
-    const onWaiting = () => patch({ status: 'loading' })
-    const onPlaying = () => patch({ status: 'ready', playing: true })
+    const onWaiting = () => setStatus('loading')
+    const onPlaying = () => {
+      setStatus('ready')
+      patch({ playing: true })
+    }
+    // A seek into an unbuffered stretch is the other common wait, and it does
+    // not always raise `waiting` — treat the seek itself as loading.
+    const onSeeking = () => setStatus('loading')
+    const onSeeked = () => setStatus('ready')
+    const onCanPlay = () => setStatus('ready')
     const onRateChange = () => patch({ rate: element.playbackRate })
     const onVolumeChange = () => patch({ volume: element.volume, muted: element.muted })
 
@@ -125,6 +139,9 @@ export function useMediaElement(
       ['ended', onEnded],
       ['waiting', onWaiting],
       ['playing', onPlaying],
+      ['seeking', onSeeking],
+      ['seeked', onSeeked],
+      ['canplay', onCanPlay],
       ['ratechange', onRateChange],
       ['volumechange', onVolumeChange],
       ['progress', onProgress],

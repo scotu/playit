@@ -45,6 +45,17 @@
   pointer-events: none;
 }
 
+/*
+  Occupies the picture row only, so anything layered here (the mobile playlist)
+  stops at the top of the control bar instead of covering it.
+*/
+.overlay {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1 / 2 / 2;
+  min-height: 0;
+}
+
 .chrome {
   z-index: 1;
   grid-area: 2 / 1 / 3 / 2;
