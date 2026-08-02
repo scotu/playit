@@ -4,12 +4,14 @@ import { useRef } from 'react'
 import { useMediaElement } from './useMediaElement'
 import { MEDIA_ERROR } from './mediaError'
 
-function Harness({ startAt }: { startAt?: number }) {
+const SRC = 'https://media.test/file'
+
+function Harness({ startAt, src = SRC }: { startAt?: number; src?: string }) {
   const ref = useRef<HTMLVideoElement>(null)
-  const { state, actions } = useMediaElement(ref, { startAt, adapterId: 'google-drive-proxy' })
+  const { state, actions } = useMediaElement(ref, { src, startAt, adapterId: 'google-drive-proxy' })
   return (
     <div>
-      <video ref={ref} src="https://media.test/file" data-testid="media" />
+      <video ref={ref} src={src} data-testid="media" />
       <span data-testid="status">{state.status}</span>
       <span data-testid="kind">{state.kind}</span>
       <span data-testid="playing">{String(state.playing)}</span>
@@ -170,12 +172,45 @@ describe('useMediaElement', () => {
     expect(media().muted).toBe(true)
   })
 
+  it('swaps the source on the same element and plays it, keeping ios permission', () => {
+    const { rerender } = render(<Harness />)
+    const element = media()
+    define(element, 'duration', 212)
+    define(element, 'currentTime', 40)
+    emit(element, 'loadedmetadata')
+    emit(element, 'timeupdate')
+
+    rerender(<Harness src="https://media.test/next" />)
+
+    // A remounted element would arrive without permission and refuse to start.
+    expect(media()).toBe(element)
+    expect(element.play).toHaveBeenCalled()
+    expect(screen.getByTestId('status')).toHaveTextContent('loading')
+    expect(screen.getByTestId('time')).toHaveTextContent('0')
+  })
+
+  it('does not re-play the element when nothing but a rerender happened', () => {
+    const { rerender } = render(<Harness />)
+    rerender(<Harness />)
+    expect(media().play).not.toHaveBeenCalled()
+  })
+
+  it('carries volume, mute and rate across a track change', () => {
+    const { rerender } = render(<Harness />)
+    act(() => {
+      screen.getByText('mute').click()
+    })
+
+    rerender(<Harness src="https://media.test/next" />)
+    expect(media().muted).toBe(true)
+  })
+
   it('calls onEnded when playback finishes', () => {
     const onEnded = vi.fn()
     function EndedHarness() {
       const ref = useRef<HTMLVideoElement>(null)
-      useMediaElement(ref, { adapterId: 'google-drive-proxy', onEnded })
-      return <video ref={ref} src="https://media.test/file" data-testid="media" />
+      useMediaElement(ref, { src: SRC, adapterId: 'google-drive-proxy', onEnded })
+      return <video ref={ref} src={SRC} data-testid="media" />
     }
     render(<EndedHarness />)
     emit(media(), 'ended')

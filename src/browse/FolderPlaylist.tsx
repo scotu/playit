@@ -167,7 +167,6 @@ export default function FolderPlaylist({ rootFolderId }: FolderPlaylistProps) {
     return (
       <div className={styles.stageFull}>
         <Player
-          key={media.streamUrl}
           media={media}
           layout="fullscreen"
           onEnded={goNext}
@@ -189,7 +188,6 @@ export default function FolderPlaylist({ rootFolderId }: FolderPlaylistProps) {
     <div className={styles.paned}>
       <div className={styles.stage}>
         <Player
-          key={media.streamUrl}
           media={media}
           layout="paned"
           onEnded={goNext}

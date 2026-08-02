@@ -70,7 +70,12 @@ describe('PlayScreen', () => {
 
     // First track: nothing before it, so only forward is available.
     expect(await screen.findByRole('button', { name: /previous track/i })).toBeDisabled()
+    const element = await screen.findByTestId('media-element')
     await user.click(screen.getByRole('button', { name: /next track/i }))
+
+    // The element must survive the change: ios grants playback permission to an
+    // element, and a replacement would arrive without it.
+    expect(screen.getByTestId('media-element')).toBe(element)
 
     expect(await screen.findByTestId('media-element')).toHaveAttribute(
       'src',

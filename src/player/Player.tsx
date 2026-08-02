@@ -53,6 +53,7 @@ export default function Player({
   const [pipAvailable] = useState(() => document.pictureInPictureEnabled === true)
 
   const { state, actions } = useMediaElement(videoRef, {
+    src: media.streamUrl,
     startAt,
     adapterId: media.adapterId,
     onEnded,

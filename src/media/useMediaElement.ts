@@ -33,6 +33,8 @@ export interface MediaActions {
 }
 
 export interface UseMediaElementOptions {
+  /** The current source. Changing it reloads the same element in place. */
+  src: string
   /** Seconds to jump to once metadata is available. */
   startAt?: number
   /** Used to tailor error copy to the source. */
@@ -58,7 +60,7 @@ export function useMediaElement(
   ref: RefObject<HTMLVideoElement | null>,
   options: UseMediaElementOptions,
 ): { state: MediaState; actions: MediaActions } {
-  const { startAt, adapterId } = options
+  const { src, startAt, adapterId } = options
   const [state, setState] = useState<MediaState>(INITIAL)
   const startAppliedRef = useRef(false)
 
@@ -153,6 +155,34 @@ export function useMediaElement(
       for (const [type, handler] of listeners) element.removeEventListener(type, handler)
     }
   }, [ref, patch, startAt, adapterId])
+
+  /*
+    Track changes swap the source on the element that is already there, and ask
+    it to play. The element must survive: iOS grants playback permission to an
+    element rather than to the page, only a user gesture can grant it, and it is
+    never granted to `autoplay` on audible media. A remounted element would
+    arrive without permission and refuse to start — it would load the track and
+    sit paused. Reusing the unlocked element is what lets the next track play,
+    whether it was chosen from the list or reached by auto-advance.
+  */
+  const loadedSrcRef = useRef(src)
+  useEffect(() => {
+    const element = ref.current
+    // On mount the element is created with this source already set.
+    if (element === null || loadedSrcRef.current === src) return
+    loadedSrcRef.current = src
+
+    // Carry the listening preferences over; everything else describes the old file.
+    setState((current) => ({
+      ...INITIAL,
+      volume: current.volume,
+      muted: current.muted,
+      rate: current.rate,
+    }))
+    void element.play().catch(() => {
+      // Blocked without a gesture — the controls show a play button.
+    })
+  }, [src, ref])
 
   const seekTo = useCallback(
     (seconds: number) => {
