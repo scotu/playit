@@ -31,7 +31,7 @@ export async function resolveSource(
   if (adapter === null) {
     throw new SourceError(
       'unrecognised',
-      'That link is not supported yet. Paste a Google Drive file link shared with anyone who has the link.',
+      'That link is not supported yet. Paste a Google Drive file or folder link shared with anyone who has the link.',
     )
   }
 

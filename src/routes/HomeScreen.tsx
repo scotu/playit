@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { canResolve } from '../sources/registry'
-import { buildPlayUrl } from './playUrl'
+import { buildPlayUrl, canOpen } from './playUrl'
 import styles from './HomeScreen.module.css'
 
 export default function HomeScreen() {
@@ -10,7 +9,7 @@ export default function HomeScreen() {
   const navigate = useNavigate()
 
   const trimmed = value.trim()
-  const isValid = canResolve(trimmed)
+  const isValid = canOpen(trimmed)
   const showError = trimmed !== '' && !isValid
 
   function onSubmit(event: FormEvent) {
@@ -46,8 +45,8 @@ export default function HomeScreen() {
 
         {showError && (
           <p className={styles.error} role="alert">
-            That link is not supported yet. Paste a Google Drive file link shared with anyone who
-            has the link.
+            That link is not supported yet. Paste a Google Drive file or folder link shared with
+            anyone who has the link.
           </p>
         )}
       </div>

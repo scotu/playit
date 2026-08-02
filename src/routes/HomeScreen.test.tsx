@@ -6,6 +6,7 @@ import HomeScreen from './HomeScreen'
 
 const ID = '1AbC_dEfGhIjKlMnOpQrStUvWxYz01234'
 const SHARE_URL = `https://drive.google.com/file/d/${ID}/view`
+const FOLDER_URL = `https://drive.google.com/drive/folders/${ID}?usp=drive_link`
 
 function LocationProbe() {
   const location = useLocation()
@@ -37,6 +38,19 @@ describe('HomeScreen', () => {
 
     expect(screen.getByTestId('location')).toHaveTextContent(
       `/play?src=${encodeURIComponent(SHARE_URL)}`,
+    )
+  })
+
+  it('accepts a folder link, which the play route browses as a playlist', async () => {
+    const user = userEvent.setup()
+    renderHome()
+    await user.type(screen.getByRole('textbox'), FOLDER_URL)
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /play/i }))
+
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      `/play?src=${encodeURIComponent(FOLDER_URL)}`,
     )
   })
 
