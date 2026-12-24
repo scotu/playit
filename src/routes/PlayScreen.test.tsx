@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router'
 import PlayScreen from './PlayScreen'
@@ -88,6 +88,27 @@ describe('PlayScreen', () => {
       'src',
       'https://proxy.test/d/one',
     )
+  })
+
+  it('auto-advances past non-media entries without replacing the iOS media element', async () => {
+    listDriveFolder.mockResolvedValue({
+      folderId: FOLDER,
+      entries: [
+        { id: 'one', name: 'One.mp3', kind: 'file', mimeType: 'audio/mpeg', playable: true },
+        { id: 'sub', name: 'Folder', kind: 'folder', playable: false },
+        { id: 'two', name: 'Two.mp3', kind: 'file', mimeType: 'audio/mpeg', playable: true },
+      ],
+    })
+    renderAt(`/play?src=${encodeURIComponent(FOLDER_URL)}&item=one`)
+    const element = await screen.findByTestId('media-element')
+    expect(element).toHaveAttribute('src', 'https://proxy.test/d/one')
+
+    // The initial URL selects a file before the folder listing has resolved.
+    await waitFor(() => expect(screen.getByRole('button', { name: /next track/i })).toBeEnabled())
+    fireEvent.ended(element)
+    await waitFor(() => expect(element).toHaveAttribute('src', 'https://proxy.test/d/two'))
+    expect(screen.getByTestId('media-element')).toBe(element)
+    expect(screen.getByRole('button', { name: /next track/i })).toBeDisabled()
   })
 
   it('prompts for a link when src is missing', async () => {

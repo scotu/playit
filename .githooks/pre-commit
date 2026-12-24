@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Export the index, including staged config, so unstaged fixes cannot hide failures.
+root=$(git rev-parse --show-toplevel)
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+if ! [ -x "$root/node_modules/.bin/oxlint" ]; then
+  echo 'Missing Oxlint. Run npm ci, then npm run check:staged.' >&2
+  exit 1
+fi
+if ! (cd "$snapshot" && "$root/node_modules/.bin/oxlint"); then
+  echo 'Fix staged lint errors and rerun npm run check:staged.' >&2
+  exit 1
+fi
+exec sh scripts/scan-staged.sh

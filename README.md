@@ -98,13 +98,48 @@ metadata there is: `04 - Nils Frahm - Says.mp3` shows as **Says** by *Nils Frahm
 ## Development
 
 ```bash
-npm install
+npm ci             # use the Node version in .node-version
+npm run check      # same verification as CI
 npm run dev        # dev server
 npm test           # unit tests
 npm run typecheck
 npm run lint
 npm run build      # production build into dist/
 ```
+
+### Before committing
+
+Install Gitleaks 8.30.1 and run `npm ci` after switching to the Node release in
+`.node-version`. The lockfile pins the JS tools. The pre-commit hook runs Oxlint
+on a temporary copy of the entire Git index and scans the staged diff with
+Gitleaks. It leaves local edits alone. Run `npm run check:staged` to reproduce
+the hook after staging your changes.
+
+If you already use custom hooks or a hook manager, keep them and add
+`npm run check:staged` to the existing pre-commit chain. Otherwise, to opt in
+for one commit without changing any checkout settings, use
+`git -c core.hooksPath=.githooks commit`. For persistent setup in a single
+worktree, **only if** `git config --bool --get extensions.worktreeConfig`
+prints `true`, run `git config --worktree core.hooksPath .githooks`.
+Without this extension the setting is shared. Hooks can be bypassed.
+The staged secret scan runs locally only.
+
+### Before opening a PR
+
+Run `npm run check`. It lints the tree, runs Vitest, type-checks and builds the
+app, then reads the generated Workbox precache list in `dist/sw.js`. It checks
+that the HTML shell, linked scripts and styles, manifest and icons are both
+present and cached. After a Workbox upgrade, inspect any change to the emitted
+`precacheAndRoute` format. This static check cannot prove activation or offline
+reload in a browser. Drive playback still needs the network.
+
+The queue tests mock the listing, proxy and media element, including automatic
+advance without replacing the element on iOS. The Worker uses standard Web
+Worker types so browser-only globals fail compilation without a new dependency.
+Check vendor-specific types separately if adding Cloudflare bindings.
+
+The public Linux PR job runs the same command without deployment. A failing
+run only blocks merging when configured as a required check in GitHub.
 
 ## Deployment
 
