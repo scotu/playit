@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "check": "npm run lint && npm test && npm run build && node scripts/check-pwa.mjs",
+    "check:staged": "sh .githooks/pre-commit",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "oxlint",
